@@ -50,14 +50,10 @@ ALIASES = {
     "SE Louisiana": "Southeastern Louisiana",
     "Southwest Texas State": "Texas State",
     "Texas A&M-Commerce": "East Texas A&M",
-    "Troy State": "Troy",
     "UAlbany": "Albany",
-    "UL Monroe": "Louisiana-Monroe",
-    "Northeast Louisiana": "Louisiana-Monroe",
     "UT Arlington": "Texas-Arlington",
     "UT Martin": "Tennessee Martin",
     "UT Rio Grande Valley": "UTRGV",
-    "West Texas State": "West Texas A&M",
     "Saint Francis": "Saint Francis (PA)",
 }
 
