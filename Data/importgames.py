@@ -54,6 +54,7 @@ ALIASES = {
     "UT Arlington": "Texas-Arlington",
     "UT Martin": "Tennessee Martin",
     "UT Rio Grande Valley": "UTRGV",
+    "West Texas": "West Texas State",
     "Saint Francis": "Saint Francis (PA)",
 }
 
@@ -130,9 +131,19 @@ def fetch_games(year, key):
     return list(games.values())
 
 
+def is_forfeit(game):
+    """True for a 1-0 or 2-0 "final" that stands for a forfeit, not a played game."""
+    low, high = sorted((game["homePoints"], game["awayPoints"]))
+    if (low, high) == (0, 1):  # not a possible football score
+        return True
+    quarters = (game.get("homeLineScores") or []) + (game.get("awayLineScores") or [])
+    # A real 2-0 game has its safety in one of the quarters.
+    return (low, high) == (0, 2) and bool(quarters) and sum(quarters) != 2
+
+
 def clean_games(games):
-    """Drop cancelled games and duplicates, and ignore scores of unfinished games."""
-    kept, seen, cancelled, duplicates = [], set(), [], []
+    """Drop unplayed games and duplicates, and ignore scores of unfinished games."""
+    kept, seen, cancelled, forfeits, duplicates = [], set(), [], [], []
     for game in games:
         if not game["completed"]:
             game = {**game, "homePoints": None, "awayPoints": None, "homeLineScores": None}
@@ -142,6 +153,9 @@ def clean_games(games):
         if score == (0, 0) and game["season"] >= 1996:
             cancelled.append(label)
             continue
+        if None not in score and is_forfeit(game):
+            forfeits.append(f"{label} ({score[0]}-{score[1]})")
+            continue
         teams = frozenset([(game["homeId"], score[0]), (game["awayId"], score[1])])
         if (game_date(game), teams) in seen:
             duplicates.append(label)
@@ -149,6 +163,7 @@ def clean_games(games):
         seen.add((game_date(game), teams))
         kept.append(game)
     for title, labels in (("cancelled (listed as 0-0)", cancelled),
+                          ("forfeited, not played", forfeits),
                           ("listed twice by the API", duplicates)):
         if labels:
             print(f"\nLeft out, {title}:\n  " + "\n  ".join(labels))
