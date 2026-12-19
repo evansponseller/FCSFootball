@@ -7,7 +7,7 @@ rows = cursor.fetchall()
 for row in rows:
     name = row[1]
     mascot = row[2]
-    f = open(f"C:/Users/evant/projects/FCS/FCSFootball/Webpages/Schools/{name}.html", "w")
+    f = open(f"C:/Users/evant/projects/FCS/FCSFootball/Webpages/Schools/{name}/{name}.html", "w")
     message = f"""
     <html>
         <head>
