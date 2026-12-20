@@ -1,0 +1,98 @@
+import sqlite3
+
+conn = sqlite3.connect("C:/Users/evant/projects/FCS/FCSFootball/Data/FCS.db")
+cursor = conn.cursor()
+cursor.execute("SELECT * FROM school")
+schools = cursor.fetchall()
+for school in schools:
+    schoolid = school[0]
+    if school[2] != None:
+        name = school[1]
+        mascot = school[2]
+        location = school[3]
+        yearfrom = school[4]
+        yearto = school[5]
+        seasons = yearto - yearfrom + 1
+        cursor.execute(f"""SELECT SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score > g.away_score) OR (g.away_id == {schoolid} AND g.away_score > g.home_score) THEN 1 ELSE 0 END) AS wins, 
+                            SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score < g.away_score) OR (g.away_id == {schoolid} AND g.away_score < g.home_score) THEN 1 ELSE 0 END) AS losses, 
+                            SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score == g.away_score) OR (g.away_id == {schoolid} AND g.away_score == g.home_score) THEN 1 ELSE 0 END) AS ties 
+                            FROM game g
+                            WHERE g.season >= {yearfrom} AND g.season <= {yearto}""")
+        schoolgames = cursor.fetchall()
+        print(name)
+        print(schoolgames)
+        f = open(f"C:/Users/evant/projects/FCS/FCSFootball/Webpages/Schools/{name}/{name}.html", "w")
+        message = f"""
+<html>
+    <head>
+        <title>
+            {name}
+        </title>
+        <style>
+            table, th {{
+                border: 2px solid;
+                border-color: black;
+                border-collapse: collapse;
+                padding: 5px;
+                font-size: small;
+                font-family: 'Times New Roman';
+            }}
+            thead {{
+                background-color: lightgrey;
+                color: darkred;
+            }}
+            h1 {{
+                font-family:'Times New Roman';
+            }}
+        </style>
+    </head>
+    <body>
+        <h1>
+            {name} {mascot} School History
+        </h1>
+        <p>
+            Seasons: {seasons} <br>
+            Record (W-L-T): {schoolgames[0][0]}-{schoolgames[0][1]}-{schoolgames[0][2]} <br>
+            Location: {location} <br>
+        </p>
+        <table>
+            <thead>
+                <th> Year </th>
+                <th> W </th>
+                <th> L </th>
+                <th> T </th>
+                <th> Pct </th>
+            </thead>
+        """
+        if schoolgames[0][0] != None:
+            for i in range(yearto, yearfrom-1, -1):
+                cursor.execute(f"""SELECT SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score > g.away_score) OR (g.away_id == {schoolid} AND g.away_score > g.home_score) THEN 1 ELSE 0 END) AS wins, 
+                                    SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score < g.away_score) OR (g.away_id == {schoolid} AND g.away_score < g.home_score) THEN 1 ELSE 0 END) AS losses, 
+                                    SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score == g.away_score) OR (g.away_id == {schoolid} AND g.away_score == g.home_score) THEN 1 ELSE 0 END) AS ties 
+                                    FROM game g
+                                    WHERE g.season == {i}""")
+                yearresult = cursor.fetchall()
+                if yearresult[0][0] != None and yearresult[0][1] != None and yearresult[0][0] + yearresult[0][1] != 0:
+                    pct = (yearresult[0][0]) / (yearresult[0][0] + yearresult[0][1])
+                    pct = "{:.3f}".format(pct)
+                else:
+                    pct = "{:.3f}".format(0.000)
+                link = f"{name}{i}.html"
+                message = message + f"""
+            <tr>
+                <th> <a href="{link}"> {i} </a> </th>
+                <th> {yearresult[0][0]} </th>
+                <th> {yearresult[0][1]} </th>
+                <th> {yearresult[0][2]} </th>
+                <th> {pct} </th>
+                </tr>
+            """
+        message = message + """
+        </table>
+    </body>
+</html>
+            """
+        f.write(message)
+        f.close()
+cursor.close()
+conn.close()
