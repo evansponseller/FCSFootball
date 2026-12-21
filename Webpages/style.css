@@ -1,0 +1,20 @@
+table, th {
+    border: 2px solid;
+    border-color: black;
+    border-collapse: collapse;
+    padding: 5px;
+    font-size: small;
+    font-family: 'Times New Roman';
+}
+thead {
+    background-color: lightgrey;
+    color: darkred;
+}
+h1, p {
+    font-family:'Tahoma';
+}
+img {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+}

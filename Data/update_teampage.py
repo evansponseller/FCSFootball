@@ -19,8 +19,12 @@ for school in schools:
                             FROM game g
                             WHERE g.season >= {yearfrom} AND g.season <= {yearto}""")
         schoolgames = cursor.fetchall()
-        print(name)
-        print(schoolgames)
+        cursor.execute(f"SELECT path FROM logo WHERE school_id == {schoolid} AND yearto == {yearto}")
+        logo = cursor.fetchone()
+        if logo == None:
+            logo = "../../white.png"
+        else:
+            logo = logo[0]
         f = open(f"C:/Users/evant/projects/FCS/FCSFootball/Webpages/Schools/{name}/{name}.html", "w")
         message = f"""
 <html>
@@ -28,33 +32,38 @@ for school in schools:
         <title>
             {name}
         </title>
-        <style>
-            table, th {{
-                border: 2px solid;
-                border-color: black;
-                border-collapse: collapse;
-                padding: 5px;
-                font-size: small;
-                font-family: 'Times New Roman';
-            }}
-            thead {{
-                background-color: lightgrey;
-                color: darkred;
-            }}
-            h1 {{
-                font-family:'Times New Roman';
-            }}
-        </style>
+        <link rel="stylesheet" href="../../style.css">
     </head>
     <body>
-        <h1>
-            {name} {mascot} School History
-        </h1>
-        <p>
-            Seasons: {seasons} <br>
-            Record (W-L-T): {schoolgames[0][0]}-{schoolgames[0][1]}-{schoolgames[0][2]} <br>
-            Location: {location} <br>
-        </p>
+        <a href="../../background.html">
+            <button>
+                Background
+            </button>
+        </a>
+        <a href="../../schools.html">
+            <button>
+                Schools
+            </button>
+        </a>
+        <a href="../../years.html">
+            <button>
+                Years
+            </button>
+        </a>
+        <br>
+        <div style="display: flex; align-items: center; gap: 15px">
+            <img src="{logo}">
+            <div>
+                <h1>
+                    {name} {mascot} School History
+                </h1>
+                <p>
+                    <b> Seasons: </b> {seasons} ({yearfrom} to {yearto}) <br>
+                    <b> Record (W-L-T): </b> {schoolgames[0][0]}-{schoolgames[0][1]}-{schoolgames[0][2]} <br>
+                    <b> Location: </b> {location} <br>
+                </p>
+            </div>
+        </div>
         <table>
             <thead>
                 <th> Year </th>

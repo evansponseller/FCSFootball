@@ -14,6 +14,12 @@ for school in schools:
         for i in range(yearto, yearfrom-1, -1):
             cursor.execute(f"SELECT * FROM game WHERE (home_id == {schoolid} OR away_id == {schoolid}) AND season == {i}")
             games = cursor.fetchall()
+            cursor.execute(f"SELECT path FROM logo WHERE school_id={schoolid} AND {i} <= yearto AND {i} >= yearfrom")
+            logo = cursor.fetchone()
+            if logo == None:
+                        logo = "../../white.png"
+            else:
+                logo = logo[0]
             f = open(f"C:/Users/evant/projects/FCS/FCSFootball/Webpages/Schools/{name}/{name}{i}.html", "w")
             message = f"""
 <html>
@@ -21,28 +27,35 @@ for school in schools:
         <title>
             {i} {name}
         </title>
-        <style>
-            table, th {{
-                border: 2px solid;
-                border-color: black;
-                border-collapse: collapse;
-                padding: 5px;
-                font-size: small;
-                font-family: 'Times New Roman';
-            }}
-            thead {{
-                background-color: lightgrey;
-                color: darkred;
-            }}
-            h1 {{
-                font-family:'Times New Roman';
-            }}
-        </style>
+        <link rel="stylesheet" href="../../style.css">
     </head>
     <body>
-        <h1>
-            {i} {name} {mascot}
-        </h1>
+        <a href="../../background.html">
+            <button>
+                Background
+            </button>
+        </a>
+        <a href="../../schools.html">
+            <button>
+                Schools
+            </button>
+        </a>
+        <a href="../../years.html">
+            <button>
+                Years
+            </button>
+        </a>
+        <div style="display: flex; align-items: center; gap: 15px">
+            <img src={logo}>
+            <div>
+                <h1>
+                    {i} {name} {mascot} Schedule and Results
+                </h1>
+                <p>
+                    <b> Record: </b> <br>
+                </p>
+            </div>
+        </div>
         <table>
             <thead>
                 <th> Date </th>
@@ -52,7 +65,7 @@ for school in schools:
                 <th> Pts </th>
                 <th> Opp </th>
                 <th> Result </th>
-                <th> Game type </th>
+                <th> Game Type </th>
             </thead>
 """
             for game in games:
