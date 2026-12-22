@@ -82,8 +82,8 @@ for school in schools:
                                     FROM game g
                                     WHERE g.season == {i}""")
                 yearresult = cursor.fetchall()
-                if yearresult[0][0] != None and yearresult[0][1] != None and yearresult[0][0] + yearresult[0][1] != 0:
-                    pct = (yearresult[0][0]) / (yearresult[0][0] + yearresult[0][1])
+                if yearresult[0][0] != None and yearresult[0][1] != None and yearresult[0][2] != None and yearresult[0][0] + yearresult[0][1] + yearresult[0][2] != 0:
+                    pct = (yearresult[0][0] + yearresult[0][2] * 0.5) / (yearresult[0][0] + yearresult[0][1] + yearresult[0][2])
                     pct = "{:.3f}".format(pct)
                 else:
                     pct = "{:.3f}".format(0.000)
