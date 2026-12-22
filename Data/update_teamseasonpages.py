@@ -125,6 +125,8 @@ for school in schools:
                     result = 'Tie'
                 if game[9] == 1:
                     location = 'N'
+                elif game[9] == 2:
+                    location = '?'
                 message = message + f"""
             <tr>
                 <th> {date} </th>
