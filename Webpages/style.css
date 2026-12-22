@@ -10,7 +10,14 @@ thead {
     background-color: lightgrey;
     color: darkred;
 }
-h1, p {
+h1 {
+    font-family:'Tahoma';
+}
+.seasonheader {
+    font-family:'Tahoma';
+    margin-top: 0;
+}
+p {
     font-family:'Tahoma';
 }
 img {
