@@ -13,9 +13,9 @@ for school in schools:
         yearfrom = school[4]
         yearto = school[5]
         seasons = yearto - yearfrom + 1
-        cursor.execute(f"""SELECT SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score > g.away_score) OR (g.away_id == {schoolid} AND g.away_score > g.home_score) THEN 1 ELSE 0 END) AS wins, 
-                            SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score < g.away_score) OR (g.away_id == {schoolid} AND g.away_score < g.home_score) THEN 1 ELSE 0 END) AS losses, 
-                            SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score == g.away_score) OR (g.away_id == {schoolid} AND g.away_score == g.home_score) THEN 1 ELSE 0 END) AS ties 
+        cursor.execute(f"""SELECT SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score > g.away_score) OR (g.away_id == {schoolid} AND g.away_score > g.home_score) THEN 1 ELSE 0 END), 
+                            SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score < g.away_score) OR (g.away_id == {schoolid} AND g.away_score < g.home_score) THEN 1 ELSE 0 END), 
+                            SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score == g.away_score) OR (g.away_id == {schoolid} AND g.away_score == g.home_score) THEN 1 ELSE 0 END) 
                             FROM game g
                             WHERE g.season >= {yearfrom} AND g.season <= {yearto}""")
         schoolgames = cursor.fetchall()
@@ -71,6 +71,7 @@ for school in schools:
                 <th> L </th>
                 <th> T </th>
                 <th> Pct </th>
+                <th> Result </th>
             </thead>
         """
         if schoolgames[0][0] != None:
@@ -87,6 +88,15 @@ for school in schools:
                 else:
                     pct = "{:.3f}".format(0.000)
                 link = f"{name}{i}.html"
+                cursor.execute(f"SELECT * FROM game WHERE (home_id == {schoolid} OR away_id == {schoolid}) AND season == {i} ORDER BY date DESC")
+                result = cursor.fetchone()
+                if result != None and result[10] != "regular":
+                    if (result[3] == schoolid and result[5] > result[6]) or (result[4] == schoolid and result[5] < result[6]):
+                        seasonresult = f"Won {result[10]}"
+                    else:
+                        seasonresult = f"Lost {result[10]}"
+                else:
+                    seasonresult = "" 
                 message = message + f"""
             <tr>
                 <th> <a href="{link}"> {i} </a> </th>
@@ -94,7 +104,8 @@ for school in schools:
                 <th> {yearresult[0][1]} </th>
                 <th> {yearresult[0][2]} </th>
                 <th> {pct} </th>
-                </tr>
+                <th> {seasonresult} </th>
+            </tr>
             """
         message = message + """
         </table>
