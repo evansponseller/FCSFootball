@@ -7,14 +7,18 @@ schools = cursor.fetchall()
 for school in schools:
     schoolid = school[0]
     if school[2] != None:
-        name = school[1]
-        mascot = school[2]
+        foldername = school[1]
         yearfrom = school[4]
         yearto = school[5]
-        for i in range(yearto, yearfrom-1, -1):
-            cursor.execute(f"SELECT * FROM game WHERE (home_id == {schoolid} OR away_id == {schoolid}) AND season == {i} ORDER BY date")
+        cursor.execute(f"SELECT season FROM team_season WHERE school_id == {schoolid}")
+        years = cursor.fetchall()
+        yearlist = []
+        for year in years:
+            yearlist.append(year[0])
+        for i in range(len(yearlist) - 1, -1, -1):
+            cursor.execute(f"SELECT * FROM game WHERE (home_id == {schoolid} OR away_id == {schoolid}) AND season == {yearlist[i]} ORDER BY date")
             games = cursor.fetchall()
-            cursor.execute(f"SELECT path FROM logo WHERE school_id={schoolid} AND {i} <= yearto AND {i} >= yearfrom")
+            cursor.execute(f"SELECT path FROM logo WHERE school_id={schoolid} AND {yearlist[i]} <= yearto AND {yearlist[i]} >= yearfrom")
             logo = cursor.fetchone()
             if logo == None:
                 logo = "../../white.png"
@@ -24,7 +28,7 @@ for school in schools:
                                 SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score < g.away_score) OR (g.away_id == {schoolid} AND g.away_score < g.home_score) THEN 1 ELSE 0 END), 
                                 SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score == g.away_score) OR (g.away_id == {schoolid} AND g.away_score == g.home_score) THEN 1 ELSE 0 END) 
                                 FROM game g
-                                WHERE g.season == {i}""")
+                                WHERE g.season == {yearlist[i]}""")
             records = cursor.fetchone()
             if records[2] == 0:
                 record = f"{records[0]}-{records[1]}"
@@ -35,7 +39,7 @@ for school in schools:
                                 SUM (CASE WHEN home_id == {schoolid} THEN away_score ELSE 0 END),
                                 SUM (CASE WHEN away_id == {schoolid} THEN home_score ELSE 0 END) 
                                 FROM game 
-                                WHERE season=={i}""")
+                                WHERE season=={yearlist[i]}""")
             allpts = cursor.fetchone()
             if records[0] != None and records[1] != None and records[2] != None and records[0]+records[1]+records[2] != 0:
                 pointsfor = allpts[0] + allpts[1]
@@ -49,12 +53,23 @@ for school in schools:
                 pointsagainst = 0
                 ptsperg = "{:.1f}".format(0.0)
                 ptsagainstperg = "{:.1f}".format(0.0)
-            f = open(f"C:/Users/evant/projects/FCS/FCSFootball/Webpages/Schools/{name}/{name}{i}.html", "w")
+            cursor.execute(f"SELECT * FROM team_season WHERE school_id == {schoolid} AND season == {yearlist[i]}")
+            seasonstats = cursor.fetchone()
+            name = seasonstats[3]
+            mascot = seasonstats[4]
+            conference = seasonstats[5]
+            coach = seasonstats[7]
+            #cursor.execute(f"""SELECT SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score > g.away_score AND) OR (g.away_id == {schoolid} AND g.away_score > g.home_score) THEN 1 ELSE 0 END) AS wins, 
+                                                #SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score < g.away_score) OR (g.away_id == {schoolid} AND g.away_score < g.home_score) THEN 1 ELSE 0 END) AS losses, 
+                                                #SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score == g.away_score) OR (g.away_id == {schoolid} AND g.away_score == g.home_score) THEN 1 ELSE 0 END) AS ties 
+                                                #FROM game g
+                                                #WHERE g.season == {yearlist[i]}""")
+            f = open(f"C:/Users/evant/projects/FCS/FCSFootball/Webpages/Schools/{foldername}/{foldername}{yearlist[i]}.html", "w")
             message = f"""
 <html>
     <head>
         <title>
-            {i} {name}
+            {yearlist[i]} {name}
         </title>
         <link rel="stylesheet" href="../../style.css">
     </head>
@@ -78,13 +93,13 @@ for school in schools:
             <img src={logo}>
             <div>
                 <h1 class="seasonheader">
-                    {i} {name} {mascot} Schedule and Results
+                    {yearlist[i]} {name} {mascot} Schedule and Results
                 </h1>
                 <p>
                     <b> Record: </b> {record} <br>
-                    <b> Conference: </b> <br>
+                    <b> Conference: </b> {conference} <br>
                     <b> Conference Record: </b> <br>
-                    <b> Coach: </b> <br>
+                    <b> Coach: </b> {coach} <br>
                     <b> Points For: </b> {pointsfor} <br>
                     <b> Points/G: </b> {ptsperg} <br>
                     <b> Points Against: </b> {pointsagainst} <br>
@@ -98,6 +113,7 @@ for school in schools:
                 <th> School </th>
                 <th> Location </th>
                 <th> Opponent </th>
+                <th> Conference </th>
                 <th> Pts </th>
                 <th> Opp </th>
                 <th> Result </th>
@@ -109,12 +125,14 @@ for school in schools:
                 gametype = game[10].title()
                 if schoolid == game[4]:
                     location = '@'
-                    opponent = schools[game[3]-1][1]
+                    oppid = game[3]
+                    opponent = schools[oppid-1][1]
                     pts = game[6]
                     opppts = game[5]
                 else:
                     location = 'vs'
-                    opponent = schools[game[4]-1][1]
+                    oppid = game[4]
+                    opponent = schools[oppid-1][1]
                     pts = game[5]
                     opppts = game[6]
                 if pts > opppts:
@@ -125,12 +143,33 @@ for school in schools:
                     result = 'Tie'
                 if game[9] == 1:
                     location = 'N'
-                message = message + f"""
+                elif game[9] == 2:
+                    location = '?'
+                cursor.execute(f"SELECT conference FROM team_season WHERE school_id == {oppid} AND season == {yearlist[i]}")
+                validopponent = cursor.fetchone()
+                if validopponent != None:
+                    link = f"../{opponent}/{opponent}{yearlist[i]}.html"
+                    message = message + f"""
             <tr>
                 <th> {date} </th>
                 <th> {name} </th>
                 <th> {location} </th>
-                <th> <a href="../{opponent}/{opponent}{i}.html"> {opponent} </a> </th>
+                <th> <a href="{link}"> {opponent} </a> </th>
+                <th> {validopponent[0]} </th>
+                <th> {pts} </th>
+                <th> {opppts} </th>
+                <th> {result} </th>
+                <th> {gametype} </th>
+            </tr>
+                    """
+                else:
+                    message = message + f"""
+            <tr>
+                <th> {date} </th>
+                <th> {name} </th>
+                <th> {location} </th>
+                <th> {opponent} </th>
+                <th> Non-FCS </th>
                 <th> {pts} </th>
                 <th> {opppts} </th>
                 <th> {result} </th>
