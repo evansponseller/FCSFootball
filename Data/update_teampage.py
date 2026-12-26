@@ -12,7 +12,9 @@ for school in schools:
         location = school[3]
         yearfrom = school[4]
         yearto = school[5]
-        seasons = yearto - yearfrom + 1
+        cursor.execute(f"SELECT season FROM team_season WHERE school_id == {schoolid}")
+        seasons = cursor.fetchall()
+        seasons = len(seasons)
         cursor.execute(f"""SELECT SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score > g.away_score) OR (g.away_id == {schoolid} AND g.away_score > g.home_score) THEN 1 ELSE 0 END), 
                             SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score < g.away_score) OR (g.away_id == {schoolid} AND g.away_score < g.home_score) THEN 1 ELSE 0 END), 
                             SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score == g.away_score) OR (g.away_id == {schoolid} AND g.away_score == g.home_score) THEN 1 ELSE 0 END) 
@@ -75,20 +77,25 @@ for school in schools:
             </thead>
         """
         if schoolgames[0][0] != None:
-            for i in range(yearto, yearfrom-1, -1):
+            cursor.execute(f"SELECT season FROM team_season WHERE school_id == {schoolid}")
+            years = cursor.fetchall()
+            yearlist = []
+            for year in years:
+                yearlist.append(year[0])
+            for i in range(len(yearlist) - 1, -1, -1):
                 cursor.execute(f"""SELECT SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score > g.away_score) OR (g.away_id == {schoolid} AND g.away_score > g.home_score) THEN 1 ELSE 0 END) AS wins, 
                                     SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score < g.away_score) OR (g.away_id == {schoolid} AND g.away_score < g.home_score) THEN 1 ELSE 0 END) AS losses, 
                                     SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score == g.away_score) OR (g.away_id == {schoolid} AND g.away_score == g.home_score) THEN 1 ELSE 0 END) AS ties 
                                     FROM game g
-                                    WHERE g.season == {i}""")
+                                    WHERE g.season == {yearlist[i]}""")
                 yearresult = cursor.fetchall()
                 if yearresult[0][0] != None and yearresult[0][1] != None and yearresult[0][2] != None and yearresult[0][0] + yearresult[0][1] + yearresult[0][2] != 0:
                     pct = (yearresult[0][0] + yearresult[0][2] * 0.5) / (yearresult[0][0] + yearresult[0][1] + yearresult[0][2])
                     pct = "{:.3f}".format(pct)
                 else:
                     pct = "{:.3f}".format(0.000)
-                link = f"{name}{i}.html"
-                cursor.execute(f"SELECT * FROM game WHERE (home_id == {schoolid} OR away_id == {schoolid}) AND season == {i} ORDER BY date DESC")
+                link = f"{name}{yearlist[i]}.html"
+                cursor.execute(f"SELECT * FROM game WHERE (home_id == {schoolid} OR away_id == {schoolid}) AND season == {yearlist[i]} ORDER BY date DESC")
                 result = cursor.fetchone()
                 if result != None and result[10] != "regular":
                     if (result[3] == schoolid and result[5] > result[6]) or (result[4] == schoolid and result[5] < result[6]):
@@ -99,7 +106,7 @@ for school in schools:
                     seasonresult = "" 
                 message = message + f"""
             <tr>
-                <th> <a href="{link}"> {i} </a> </th>
+                <th> <a href="{link}"> {yearlist[i]} </a> </th>
                 <th> {yearresult[0][0]} </th>
                 <th> {yearresult[0][1]} </th>
                 <th> {yearresult[0][2]} </th>

@@ -184,7 +184,7 @@ for school in formerschools:
                 <th> L </th>
                 <th> T </th>
                 <th> Pct </th>
-                <th> Current Conference </th>
+                <th> Note </th>
             </tr>
         </thead>
 """
