@@ -19,7 +19,7 @@ for school in schools:
                             SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score < g.away_score) OR (g.away_id == {schoolid} AND g.away_score < g.home_score) THEN 1 ELSE 0 END), 
                             SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score == g.away_score) OR (g.away_id == {schoolid} AND g.away_score == g.home_score) THEN 1 ELSE 0 END) 
                             FROM game g
-                            WHERE g.season >= {yearfrom} AND g.season <= {yearto}""")
+                            WHERE g.season IN (SELECT season FROM team_season WHERE school_id == {schoolid})""")
         schoolgames = cursor.fetchall()
         cursor.execute(f"SELECT path FROM logo WHERE school_id == {schoolid} AND yearto == {yearto}")
         logo = cursor.fetchone()

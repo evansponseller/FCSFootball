@@ -34,6 +34,16 @@ for school in schools:
                 record = f"{records[0]}-{records[1]}"
             else:
                 record = f"{records[0]}-{records[1]}-{records[2]}"
+            cursor.execute(f"""SELECT SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score > g.away_score) OR (g.away_id == {schoolid} AND g.away_score > g.home_score) THEN 1 ELSE 0 END), 
+                                            SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score < g.away_score) OR (g.away_id == {schoolid} AND g.away_score < g.home_score) THEN 1 ELSE 0 END), 
+                                            SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score == g.away_score) OR (g.away_id == {schoolid} AND g.away_score == g.home_score) THEN 1 ELSE 0 END) 
+                                            FROM game g
+                                            WHERE g.season == {yearlist[i]} AND g.conference_game == 1""")
+            conferencerecords = cursor.fetchone()
+            if conferencerecords[2] == 0:
+                conferencerecord = f"{conferencerecords[0]}-{conferencerecords[1]}"
+            else:
+                conferencerecord = f"{conferencerecords[0]}-{conferencerecords[1]}-{conferencerecords[2]}"
             cursor.execute(f"""SELECT SUM (CASE WHEN home_id == {schoolid} THEN home_score ELSE 0 END),
                                 SUM (CASE WHEN away_id == {schoolid} THEN away_score ELSE 0 END),
                                 SUM (CASE WHEN home_id == {schoolid} THEN away_score ELSE 0 END),
@@ -59,11 +69,6 @@ for school in schools:
             mascot = seasonstats[4]
             conference = seasonstats[5]
             coach = seasonstats[7]
-            #cursor.execute(f"""SELECT SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score > g.away_score AND) OR (g.away_id == {schoolid} AND g.away_score > g.home_score) THEN 1 ELSE 0 END) AS wins, 
-                                                #SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score < g.away_score) OR (g.away_id == {schoolid} AND g.away_score < g.home_score) THEN 1 ELSE 0 END) AS losses, 
-                                                #SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score == g.away_score) OR (g.away_id == {schoolid} AND g.away_score == g.home_score) THEN 1 ELSE 0 END) AS ties 
-                                                #FROM game g
-                                                #WHERE g.season == {yearlist[i]}""")
             f = open(f"C:/Users/evant/projects/FCS/FCSFootball/Webpages/Schools/{foldername}/{foldername}{yearlist[i]}.html", "w")
             message = f"""
 <html>
@@ -98,7 +103,7 @@ for school in schools:
                 <p>
                     <b> Record: </b> {record} <br>
                     <b> Conference: </b> {conference} <br>
-                    <b> Conference Record: </b> <br>
+                    <b> Conference Record: </b> {conferencerecord} <br>
                     <b> Coach: </b> {coach} <br>
                     <b> Points For: </b> {pointsfor} <br>
                     <b> Points/G: </b> {ptsperg} <br>
@@ -114,9 +119,9 @@ for school in schools:
                 <th> Location </th>
                 <th> Opponent </th>
                 <th> Conference </th>
+                <th></th>
                 <th> Pts </th>
                 <th> Opp </th>
-                <th> Result </th>
                 <th> Game Type </th>
             </thead>
 """
@@ -136,11 +141,11 @@ for school in schools:
                     pts = game[5]
                     opppts = game[6]
                 if pts > opppts:
-                    result = 'Win'
+                    result = 'W'
                 elif pts < opppts:
-                    result = 'Loss'
+                    result = 'L'
                 else:
-                    result = 'Tie'
+                    result = 'T'
                 if game[9] == 1:
                     location = 'N'
                 elif game[9] == 2:
@@ -156,9 +161,9 @@ for school in schools:
                 <th> {location} </th>
                 <th> <a href="{link}"> {opponent} </a> </th>
                 <th> {validopponent[0]} </th>
+                <th> {result} </th>
                 <th> {pts} </th>
                 <th> {opppts} </th>
-                <th> {result} </th>
                 <th> {gametype} </th>
             </tr>
                     """
@@ -170,9 +175,9 @@ for school in schools:
                 <th> {location} </th>
                 <th> {opponent} </th>
                 <th> Non-FCS </th>
+                <th> {result} </th>
                 <th> {pts} </th>
                 <th> {opppts} </th>
-                <th> {result} </th>
                 <th> {gametype} </th>
             </tr>
 """
