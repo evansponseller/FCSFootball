@@ -17,6 +17,10 @@ h1 {
     font-family:'Tahoma';
     margin-top: 0;
 }
+.inbetweenheader {
+    background-color: lightgrey;
+}
+.row:hover {background-color:lightgoldenrodyellow}
 p {
     font-family:'Tahoma';
 }

@@ -36,10 +36,21 @@ message = """
     <table>
         <thead>
             <tr>
+                <th colspan="4"></th>
+                <th colspan="5"> Overall </th>
+                <th colspan="5"> Postseason </th>
+                <th></th>
+            </tr>
+            <tr>
                 <th> School </th>
                 <th> From </th>
                 <th> To </th>
                 <th> Yrs </th>
+                <th> G </th>
+                <th> W </th>
+                <th> L </th>
+                <th> T </th>
+                <th> Pct </th>
                 <th> G </th>
                 <th> W </th>
                 <th> L </th>
@@ -72,10 +83,25 @@ for school in currschools:
         pct = "{:.3f}".format(pct)
     else:
         pct = "{:.3f}".format(0.000)
+    cursor.execute(f"""SELECT SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score > g.away_score) OR (g.away_id == {schoolid} AND g.away_score > g.home_score) THEN 1 ELSE 0 END), 
+                            SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score < g.away_score) OR (g.away_id == {schoolid} AND g.away_score < g.home_score) THEN 1 ELSE 0 END), 
+                            SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score == g.away_score) OR (g.away_id == {schoolid} AND g.away_score == g.home_score) THEN 1 ELSE 0 END) 
+                            FROM game g
+                            WHERE g.season IN (SELECT season FROM team_season WHERE school_id == {schoolid}) AND g.game_type != "regular" """)
+    postgames = cursor.fetchone()
+    postwins = postgames[0]
+    postlosses = postgames[1]
+    postties = postgames[2]
+    totalpostgames = postwins + postlosses + postties
+    if postwins != None and postlosses != None and postties != None and postwins + postlosses + postties != 0:
+        postpct = (postwins + postties * 0.5) / totalpostgames
+        postpct = "{:.3f}".format(postpct)
+    else:
+        postpct = "{:.3f}".format(0.000)    
     cursor.execute(f"SELECT conference FROM team_season WHERE season == 2026 AND school_id == {schoolid}")
     conference = cursor.fetchone()
     message = message + f"""
-        <tr>
+        <tr class="row">
             <th> <a href="./Schools/{name}/{name}.html"> {name} </th>
             <th> {yearfrom} </th>
             <th> {yearto} </th>
@@ -85,27 +111,39 @@ for school in currschools:
             <th> {losses} </th>
             <th> {ties} </th>
             <th> {pct} </th>
+            <th> {totalpostgames} </th>
+            <th> {postwins} </th>
+            <th> {postlosses} </th>
+            <th> {postties} </th>
+            <th> {postpct} </th>
             <th> {conference[0]} </th>
         </tr>
 """
     if i == 20:
         message = message + """
-    </table>
-    <table>
-        <thead>
-            <tr>
-                <th> School </th>
-                <th> From </th>
-                <th> To </th>
-                <th> Yrs </th>
-                <th> G </th>
-                <th> W </th>
-                <th> L </th>
-                <th> T </th>
-                <th> Pct </th>
-                <th> Current Conference </th>
-            </tr>
-        </thead>
+        <tr class="inbetweenheader">
+            <th colspan="4"></th>
+            <th colspan="5"> Overall </th>
+            <th colspan="5"> Postseason </th>
+            <th></th>
+        </tr>
+        <tr class="inbetweenheader">
+            <th> School </th>
+            <th> From </th>
+            <th> To </th>
+            <th> Yrs </th>
+            <th> G </th>
+            <th> W </th>
+            <th> L </th>
+            <th> T </th>
+            <th> Pct </th>
+            <th> G </th>
+            <th> W </th>
+            <th> L </th>
+            <th> T </th>
+            <th> Pct </th>
+            <th> Current Conference </th>
+        </tr>    
 """
         i = 1
     else:
@@ -117,16 +155,29 @@ message = message + """
     </h1>
     <table>
         <thead>
-            <th> School </th>
-            <th> From </th>
-            <th> To </th>
-            <th> Yrs </th>
-            <th> G </th>
-            <th> W </th>
-            <th> L </th>
-            <th> T </th>
-            <th> Pct </th>
-            <th> Note </th>
+            <tr>
+                <th colspan="4"></th>
+                <th colspan="5"> Overall </th>
+                <th colspan="5"> Postseason </th>
+                <th></th>
+            </tr>
+            <tr>
+                <th> School </th>
+                <th> From </th>
+                <th> To </th>
+                <th> Yrs </th>
+                <th> G </th>
+                <th> W </th>
+                <th> L </th>
+                <th> T </th>
+                <th> Pct </th>
+                <th> G </th>
+                <th> W </th>
+                <th> L </th>
+                <th> T </th>
+                <th> Pct </th>
+                <th> Note </th>
+            </tr>
         </thead>
 """
 cursor.execute('SELECT * FROM school WHERE "to" < 2026 ORDER BY name')
@@ -155,8 +206,23 @@ for school in formerschools:
         pct = "{:.3f}".format(pct)
     else:
         pct = "{:.3f}".format(0.000)
+    cursor.execute(f"""SELECT SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score > g.away_score) OR (g.away_id == {schoolid} AND g.away_score > g.home_score) THEN 1 ELSE 0 END), 
+                            SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score < g.away_score) OR (g.away_id == {schoolid} AND g.away_score < g.home_score) THEN 1 ELSE 0 END), 
+                            SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score == g.away_score) OR (g.away_id == {schoolid} AND g.away_score == g.home_score) THEN 1 ELSE 0 END) 
+                            FROM game g
+                            WHERE g.season IN (SELECT season FROM team_season WHERE school_id == {schoolid}) AND g.game_type != "regular" """)
+    postgames = cursor.fetchone()
+    postwins = postgames[0]
+    postlosses = postgames[1]
+    postties = postgames[2]
+    totalpostgames = postwins + postlosses + postties
+    if postwins != None and postlosses != None and postties != None and postwins + postlosses + postties != 0:
+        postpct = (postwins + postties * 0.5) / totalpostgames
+        postpct = "{:.3f}".format(postpct)
+    else:
+        postpct = "{:.3f}".format(0.000)
     message = message + f"""
-        <tr>
+        <tr class="row">
             <th> <a href="./Schools/{name}/{name}.html"> {name} </th>
             <th> {yearfrom} </th>
             <th> {yearto} </th>
@@ -166,27 +232,39 @@ for school in formerschools:
             <th> {losses} </th>
             <th> {ties} </th>
             <th> {pct} </th>
+            <th> {totalpostgames} </th>
+            <th> {postwins} </th>
+            <th> {postlosses} </th>
+            <th> {postties} </th>
+            <th> {postpct} </th>
             <th> {note} </th>
         </tr>
 """
     if i == 20:
         message = message + """
-    </table>
-    <table>
-        <thead>
-            <tr>
-                <th> School </th>
-                <th> From </th>
-                <th> To </th>
-                <th> Yrs </th>
-                <th> G </th>
-                <th> W </th>
-                <th> L </th>
-                <th> T </th>
-                <th> Pct </th>
-                <th> Note </th>
-            </tr>
-        </thead>
+        <tr class="inbetweenheader">
+            <th colspan="4"></th>
+            <th colspan="5"> Overall </th>
+            <th colspan="5"> Postseason </th>
+            <th></th>
+        </tr>
+        <tr class="inbetweenheader">
+            <th> School </th>
+            <th> From </th>
+            <th> To </th>
+            <th> Yrs </th>
+            <th> G </th>
+            <th> W </th>
+            <th> L </th>
+            <th> T </th>
+            <th> Pct </th>
+            <th> G </th>
+            <th> W </th>
+            <th> L </th>
+            <th> T </th>
+            <th> Pct </th>
+            <th> Note </th>
+        </tr>
 """
         i = 1
     else:

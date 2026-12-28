@@ -150,7 +150,7 @@ for school in schools:
                 if validopponent != None:
                     link = f"../{opponent}/{opponent}{yearlist[i]}.html"
                     message = message + f"""
-            <tr>
+            <tr class="row">
                 <th> {date} </th>
                 <th> {name} </th>
                 <th> {location} </th>
@@ -164,7 +164,7 @@ for school in schools:
                     """
                 else:
                     message = message + f"""
-            <tr>
+            <tr class="row">
                 <th> {date} </th>
                 <th> {name} </th>
                 <th> {location} </th>
