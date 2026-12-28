@@ -105,7 +105,7 @@ for school in schools:
                 else:
                     seasonresult = "" 
                 message = message + f"""
-            <tr>
+            <tr class="row">
                 <th> <a href="{link}"> {yearlist[i]} </a> </th>
                 <th> {yearresult[0][0]} </th>
                 <th> {yearresult[0][1]} </th>
