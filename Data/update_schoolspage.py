@@ -222,7 +222,7 @@ for school in formerschools:
                             SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score < g.away_score) OR (g.away_id == {schoolid} AND g.away_score < g.home_score) THEN 1 ELSE 0 END), 
                             SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score == g.away_score) OR (g.away_id == {schoolid} AND g.away_score == g.home_score) THEN 1 ELSE 0 END) 
                             FROM game g
-                            WHERE g.season IN (SELECT season FROM team_season WHERE school_id == {schoolid}) AND g.game_type != "regular" """)
+                            WHERE g.season IN (SELECT season FROM team_season WHERE school_id == {schoolid}) AND g.game_type != "regular" AND g.game_type != "Conference Championship" """)
     postgames = cursor.fetchone()
     postwins = postgames[0]
     postlosses = postgames[1]
