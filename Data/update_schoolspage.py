@@ -39,7 +39,7 @@ message = """
                 <th colspan="4"></th>
                 <th colspan="5"> Overall </th>
                 <th colspan="5"> Postseason </th>
-                <th></th>
+                <th colspan="3"></th>
             </tr>
             <tr>
                 <th> School </th>
@@ -56,6 +56,8 @@ message = """
                 <th> L </th>
                 <th> T </th>
                 <th> Pct </th>
+                <th data-tip="Number of years ranked in final AP poll"> AP </th>
+                <th data-tip="Number of conference championships won"> CC </th>
                 <th> Current Conference </th>
             </tr>
         </thead>
@@ -87,7 +89,7 @@ for school in currschools:
                             SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score < g.away_score) OR (g.away_id == {schoolid} AND g.away_score < g.home_score) THEN 1 ELSE 0 END), 
                             SUM(CASE WHEN (g.home_id == {schoolid} AND g.home_score == g.away_score) OR (g.away_id == {schoolid} AND g.away_score == g.home_score) THEN 1 ELSE 0 END) 
                             FROM game g
-                            WHERE g.season IN (SELECT season FROM team_season WHERE school_id == {schoolid}) AND g.game_type != "regular" """)
+                            WHERE g.season IN (SELECT season FROM team_season WHERE school_id == {schoolid}) AND g.game_type != "regular" AND g.game_type != "Conference Championship" """)
     postgames = cursor.fetchone()
     postwins = postgames[0]
     postlosses = postgames[1]
@@ -100,6 +102,10 @@ for school in currschools:
         postpct = "{:.3f}".format(0.000)    
     cursor.execute(f"SELECT conference FROM team_season WHERE season == 2026 AND school_id == {schoolid}")
     conference = cursor.fetchone()
+    cursor.execute(f"SELECT SUM(CASE WHEN final_rank > 0 THEN 1 ELSE 0 END) FROM team_season WHERE school_id == {schoolid}")
+    final_ranks = cursor.fetchone()
+    cursor.execute(f"SELECT SUM(CASE WHEN conf_champ == 1 THEN 1 ELSE 0 END) FROM team_season WHERE school_id == {schoolid}")
+    conf_champs = cursor.fetchone()
     message = message + f"""
         <tr class="row">
             <th> <a href="./Schools/{name}/{name}.html"> {name} </th>
@@ -116,6 +122,8 @@ for school in currschools:
             <th> {postlosses} </th>
             <th> {postties} </th>
             <th> {postpct} </th>
+            <th> {final_ranks[0]} </th>
+            <th> {conf_champs[0]} </th>
             <th> {conference[0]} </th>
         </tr>
 """
@@ -125,7 +133,7 @@ for school in currschools:
             <th colspan="4"></th>
             <th colspan="5"> Overall </th>
             <th colspan="5"> Postseason </th>
-            <th></th>
+            <th colspan="3"></th>
         </tr>
         <tr class="inbetweenheader">
             <th> School </th>
@@ -142,6 +150,8 @@ for school in currschools:
             <th> L </th>
             <th> T </th>
             <th> Pct </th>
+            <th data-tip="Number of years ranked in final AP poll"> AP </th>
+            <th data-tip="Number of conference championships won"> CC </th>
             <th> Current Conference </th>
         </tr>    
 """
@@ -159,7 +169,7 @@ message = message + """
                 <th colspan="4"></th>
                 <th colspan="5"> Overall </th>
                 <th colspan="5"> Postseason </th>
-                <th></th>
+                <th colspan="3"></th>
             </tr>
             <tr>
                 <th> School </th>
@@ -176,6 +186,8 @@ message = message + """
                 <th> L </th>
                 <th> T </th>
                 <th> Pct </th>
+                <th data-tip="Number of years ranked in final AP poll"> AP </th>
+                <th data-tip="Number of conference championships won"> CC </th>
                 <th> Note </th>
             </tr>
         </thead>
@@ -221,6 +233,10 @@ for school in formerschools:
         postpct = "{:.3f}".format(postpct)
     else:
         postpct = "{:.3f}".format(0.000)
+    cursor.execute(f"SELECT SUM(CASE WHEN final_rank > 0 THEN 1 ELSE 0 END) FROM team_season WHERE school_id == {schoolid}")
+    final_ranks = cursor.fetchone()
+    cursor.execute(f"SELECT SUM(CASE WHEN conf_champ == 1 THEN 1 ELSE 0 END) FROM team_season WHERE school_id == {schoolid}")
+    conf_champs = cursor.fetchone()
     message = message + f"""
         <tr class="row">
             <th> <a href="./Schools/{name}/{name}.html"> {name} </th>
@@ -237,6 +253,8 @@ for school in formerschools:
             <th> {postlosses} </th>
             <th> {postties} </th>
             <th> {postpct} </th>
+            <th> {final_ranks[0]} </th>
+            <th> {conf_champs[0]} </th>
             <th> {note} </th>
         </tr>
 """
@@ -246,7 +264,7 @@ for school in formerschools:
             <th colspan="4"></th>
             <th colspan="5"> Overall </th>
             <th colspan="5"> Postseason </th>
-            <th></th>
+            <th colspan="3"></th>
         </tr>
         <tr class="inbetweenheader">
             <th> School </th>
@@ -263,6 +281,8 @@ for school in formerschools:
             <th> L </th>
             <th> T </th>
             <th> Pct </th>
+            <th data-tip="Number of years ranked in final AP poll"> AP </th>
+            <th data-tip="Number of conference championships won"> CC </th>
             <th> Note </th>
         </tr>
 """

@@ -97,7 +97,7 @@ for school in schools:
                 link = f"{name}{yearlist[i]}.html"
                 cursor.execute(f"SELECT * FROM game WHERE (home_id == {schoolid} OR away_id == {schoolid}) AND season == {yearlist[i]} ORDER BY date DESC")
                 result = cursor.fetchone()
-                if result != None and result[10] != "regular":
+                if result != None and result[10] != "regular" and result[10] != "Conference Championship":
                     if (result[3] == schoolid and result[5] > result[6]) or (result[4] == schoolid and result[5] < result[6]):
                         seasonresult = f"Won {result[10]}"
                     else:
